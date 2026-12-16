@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OctoSwap</title>
+<meta name="description" content="Swap tokens on the GIWA Sepolia testnet. Powered by the Ammora SDK.">
+<meta name="theme-color" content="#ffc8e3">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!-- Open Graph / Twitter preview (absolute URLs are required by social networks) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OctoSwap">
+<meta property="og:title" content="OctoSwap">
+<meta property="og:description" content="Swap tokens on the GIWA Sepolia testnet. Powered by the Ammora SDK.">
+<meta property="og:url" content="https://nikolaydrop.github.io/ammora-starter/">
+<meta property="og:image" content="https://nikolaydrop.github.io/ammora-starter/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="OctoSwap octopus mascot juggling coins">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="OctoSwap">
+<meta name="twitter:description" content="Swap tokens on the GIWA Sepolia testnet. Powered by the Ammora SDK.">
+<meta name="twitter:image" content="https://nikolaydrop.github.io/ammora-starter/og-image.png">
+<meta name="twitter:image:alt" content="OctoSwap octopus mascot juggling coins">
+<style>
+  /* ===== COLORS: edit here only ===== */
+  :root{--bg-top:#ffc8e3;--bg-bottom:#c4e3ff;--card:#fff;--field:#eeeaf4;--text:#3a2a5e;--muted:#54487a;--accent:#1fc7d4;--accent-dark:#17a3ae;--purple:#7645d9;--err:#d11a4a;--ok:#0b7d57;--shadow:0 12px 40px rgba(118,69,217,.18);--floor:clamp(64px,11vh,110px)}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{min-height:100%}
+  body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;color:var(--text);font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(180deg,var(--bg-top),var(--bg-bottom)) fixed;padding-bottom:calc(var(--floor) + 18px)}
+  button{font:inherit;cursor:pointer;border:0}
+  /* ----- header ----- */
+  header{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:rgba(255,255,255,.65);backdrop-filter:blur(10px)}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0;color:inherit;text-decoration:none}
+  .brand img.logo{width:42px;height:42px;border-radius:50%;object-fit:cover;object-position:50% 62%;flex:none}
+  .brand b{font-size:19px;display:block;line-height:1.1}
+  .brand small{color:var(--muted);font-size:13px;display:flex;align-items:center;gap:6px;margin-top:2px;white-space:nowrap}
+  .abadge{display:inline-flex;align-items:center;justify-content:center;background:#fff;border-radius:6px;padding:4px;line-height:0}
+  .abadge img{display:block;height:14px;width:auto}
+  nav{display:none;gap:22px;font-weight:600}nav a{color:var(--purple);text-decoration:none;padding:4px 0}
+  nav a[aria-current=page]{box-shadow:0 2px 0 var(--purple)}
+  .hright{display:flex;align-items:center;gap:8px}
+  .wallet{background:var(--purple);color:#fff;padding:10px 14px;border-radius:16px;font-weight:600;font-size:14px;white-space:nowrap}
+  .ws,.sh{display:none}
+  .pf{display:grid;place-items:center;width:40px;height:40px;border-radius:14px;background:#fff;color:var(--purple);box-shadow:0 2px 8px rgba(118,69,217,.15);text-decoration:none;flex:none}
+  .pf svg{width:22px;height:22px}.pf[aria-current=page]{background:var(--purple);color:#fff}
+  /* ----- pages and cards ----- */
+  main{position:relative;z-index:1;flex:1;width:100%;max-width:clamp(420px,46vw,680px);margin:clamp(96px,11vh,130px) auto 26px;padding:0 14px}
+  .card{position:relative;background:var(--card);border-radius:clamp(28px,6vw,40px);padding:clamp(18px,4.5vw,32px);box-shadow:var(--shadow)}
+  .mascot{--m:clamp(88px,22vw,124px);position:absolute;top:calc(var(--m)*-.64);right:20px;width:var(--m);height:var(--m);border-radius:50%;object-fit:cover;object-position:50% 62%;border:4px solid var(--card);box-shadow:var(--shadow);animation:bob 3s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-6px) rotate(3deg)}}
+  h1{margin:0 0 4px;font-size:clamp(26px,7vw,32px)}h2{margin:0 0 14px;font-size:clamp(19px,5vw,22px)}
+  .sub{margin:0 0 18px;color:var(--muted);font-size:14px;line-height:1.45}
+  .box{background:var(--field);border-radius:clamp(20px,5vw,26px);padding:clamp(14px,3.6vw,22px);margin-bottom:6px}
+  .box label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+  .row{display:flex;gap:10px;align-items:center;margin-top:10px}
+  .row>input{flex:1;min-width:0;background:none;border:0;outline:0;font-weight:600;font-size:clamp(26px,7.4vw,36px);font-family:inherit;color:var(--text)}
+  .row>input::placeholder{color:#8a7fa3}
+  .picker{position:relative;flex:none}
+  .pickbtn{display:flex;align-items:center;gap:8px;background:#fff;color:var(--text);border-radius:18px;padding:10px 12px;font-weight:700;font-size:clamp(15px,4.2vw,18px);box-shadow:0 2px 8px rgba(118,69,217,.12)}
+  .pickbtn:focus-visible,.opt:focus-visible,.sbtn:focus-visible,.trow:focus-visible,.more:focus-visible,.pf:focus-visible,.wallet:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .ti{font-size:1.15em;line-height:1}.chev{font-size:.8em;color:var(--muted)}
+  .menu{position:absolute;right:0;top:calc(100% + 8px);z-index:30;margin:0;padding:6px;list-style:none;width:min(310px,calc(100vw - 52px));max-height:min(56vh,340px);overflow:auto;background:#fff;border-radius:20px;box-shadow:0 14px 40px rgba(58,42,94,.28)}
+  .opt{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;cursor:pointer}
+  .opt:hover{background:var(--field)}.opt .ti{font-size:1.5em;width:1.4em;text-align:center}
+  .opt .tm{display:flex;flex-direction:column;min-width:0}.opt b{font-size:16px}.opt small{color:var(--muted);font-size:13px}
+  .opt:last-child{border-top:1px solid var(--field);margin-top:4px;border-radius:0 0 14px 14px}
+  .custom{display:none;margin-top:10px}.custom.show{display:block}
+  .custom input{width:100%;border:2px solid transparent;background:#fff;border-radius:14px;padding:12px 14px;font:14px monospace;color:var(--text);outline:0}
+  .custom input:focus{border-color:var(--accent)}
+  .tokeninfo{margin-top:6px;font-size:13px;font-weight:600;color:var(--purple);min-height:18px;word-break:break-word}
+  .flip{display:block;margin:-8px auto;width:48px;height:48px;border-radius:50%;background:var(--accent);color:#fff;font-size:22px;position:relative;z-index:1;box-shadow:0 4px 14px rgba(31,199,212,.45)}
+  .slip{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:16px;color:var(--muted);font-size:14px}
+  .sbtns{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .sbtn{padding:8px 12px;border-radius:12px;background:var(--field);color:var(--text);font-weight:700;font-size:14px}
+  .sbtn.on{background:var(--purple);color:#fff}
+  .slipin{display:flex;align-items:center;gap:4px;background:var(--field);border-radius:12px;padding:0 10px;color:var(--text);font-weight:700;font-size:14px}
+  .slipin input{width:48px;border:0;background:none;outline:0;padding:8px 0;text-align:right;font:inherit;color:var(--text)}
+  .info{margin-top:14px;background:var(--field);border-radius:18px;padding:12px 16px;font-size:14px}
+  .irow{display:flex;justify-content:space-between;gap:12px;padding:3px 0}.irow span{color:var(--muted)}.irow b{text-align:right;word-break:break-word}
+  .swap{width:100%;margin-top:16px;padding:clamp(17px,4.6vw,22px);border-radius:26px;font-size:clamp(17px,4.6vw,21px);font-weight:700;color:#fff;background:linear-gradient(90deg,var(--accent),#5ee0c7);box-shadow:0 4px 0 var(--accent-dark);transition:transform .15s,box-shadow .15s}
+  .swap:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 0 var(--accent-dark),0 0 22px rgba(31,199,212,.55)}
+  .swap:disabled{opacity:.6;cursor:default}
+  .status{text-align:center;font-size:14px;color:var(--muted);margin-top:12px;min-height:20px;white-space:pre-wrap;word-break:break-word}
+  .status.ok{color:var(--ok)}.status.er{color:var(--err)}.status a{color:var(--purple);text-decoration:underline;font-weight:700}
+  .balrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--muted)}
+  .maxbtn{background:var(--purple);color:#fff;border-radius:10px;padding:5px 12px;font-weight:700;font-size:13px}
+  .balerr{margin-top:8px;font-size:13px;color:var(--err);word-break:break-word}
+  .retry{margin:10px auto 0;display:block;background:var(--purple);color:#fff;border-radius:14px;padding:10px 22px;font-weight:700;font-size:15px}
+  .balerr .retry{display:inline-block;margin:6px 0 0;padding:6px 14px;font-size:13px}
+  .switchnet{width:100%;margin-top:10px;padding:13px;border-radius:16px;background:var(--accent);color:#fff;font-weight:700;font-size:16px}
+  /* ----- top tokens card and bottom sheet ----- */
+  .tops{background:var(--card);border-radius:clamp(26px,5vw,34px);padding:clamp(18px,4vw,28px);margin-top:24px;box-shadow:var(--shadow)}
+  .lhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.lhead h2{margin:0}
+  .faucet{display:inline-flex;align-items:center;gap:6px;background:var(--accent);color:#fff;text-decoration:none;border-radius:14px;padding:9px 14px;font-weight:700;font-size:15px;white-space:nowrap;box-shadow:0 3px 10px rgba(31,199,212,.35)}
+  .faucet:hover{background:var(--accent-dark)}.faucet:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+  .trows{display:flex;flex-direction:column;gap:8px}
+  .trow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--field);border-radius:18px;padding:10px 12px;color:var(--text)}
+  .trow:hover{outline:2px solid var(--accent)}
+  .av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:22px;font-weight:700;flex:none}
+  .tn{display:flex;flex-direction:column;min-width:0;flex:1 1 0}.tn b{font-size:16px}.tn small{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tv{display:flex;flex-direction:column;align-items:flex-end;text-align:right;flex:none;max-width:62%}.tv b{font-size:14px;white-space:nowrap}.tv small{color:var(--muted);font-size:12px}
+  .tnote{margin:10px 0 0;color:var(--muted);font-size:13px;line-height:1.4}
+  .more{display:grid;place-items:center;width:46px;height:46px;margin:12px auto 0;border-radius:50%;background:var(--field);color:var(--purple)}
+  .more svg{width:22px;height:22px}
+  .sheet-wrap{position:fixed;inset:0;z-index:50}
+  .scrim{position:absolute;inset:0;background:rgba(58,42,94,.5);opacity:0;transition:opacity .2s}
+  .sheet{position:absolute;left:0;right:0;bottom:0;margin:0 auto;width:100%;max-width:560px;height:min(86dvh,760px);background:var(--card);border-radius:28px 28px 0 0;box-shadow:0 -10px 40px rgba(58,42,94,.3);display:flex;flex-direction:column;transform:translateY(100%);transition:transform .22s ease-out}
+  .sheet-wrap.open .scrim{opacity:1}.sheet-wrap.open .sheet{transform:none}
+  .grab{width:44px;height:5px;border-radius:3px;background:#cfc8e2;margin:10px auto 0;flex:none}
+  .sh-head{display:flex;align-items:center;justify-content:space-between;padding:12px 20px 8px;flex:none}.sh-head h2{margin:0}
+  .sh-close{width:38px;height:38px;border-radius:50%;background:var(--field);color:var(--text);font-size:18px}
+  .sh-list{flex:1;overflow-y:auto;padding:4px 16px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain}
+  /* ----- launch (placeholder) and portfolio pages ----- */
+  .fbox{background:var(--field);border-radius:clamp(18px,4.4vw,24px);padding:12px 16px;margin-bottom:8px}
+  .fbox label{display:block;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+  .fbox input,.fbox textarea{display:block;width:100%;margin-top:6px;border:0;outline:0;background:#fff;border-radius:12px;padding:11px 12px;font:inherit;font-size:16px;color:var(--text);resize:none}
+  .fbox input:disabled{opacity:.65}
+  .lresult-copy{margin-left:8px}
+  .pcenter{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;min-height:200px;flex:1;color:var(--muted)}
+  .pcenter .swap{width:auto;margin:0;padding:15px 34px;font-size:18px}
+  .prow{display:flex;align-items:center;gap:12px;background:var(--field);border-radius:18px;padding:11px 14px;margin-bottom:8px}
+  .prow .pa{margin-left:auto;text-align:right;font-weight:700}
+  .pbody{flex:1;display:flex;flex-direction:column}.pbody>*{flex:none}.pbody>.pcenter{flex:1}
+  .back{display:inline-block;margin-top:14px;color:var(--purple);font-weight:700;text-decoration:none}
+  .partner{position:relative;z-index:1;display:flex;justify-content:center;margin:2px 0 22px}.plogo{display:block;height:28px;width:auto}
+  /* ----- phones: everything below applies to narrow screens only ----- */
+  @media (max-width:600px){
+    :root{--hdr:clamp(78px,21.5vw,98px);--lane:12vw;--gap:1.2vw;--u:min(1vw,.46vh);--mt:62px}
+    header{height:var(--hdr);padding:0 2vw;display:grid;grid-template-columns:auto 1fr auto;gap:1vw}
+    .brand{gap:1.5vw;justify-self:start}.brand img.logo{width:11.4vw;height:11.4vw}
+    .brand b{font-size:3.9vw}.brand small{font-size:2.3vw;gap:.8vw;margin-top:.4vw}
+    .abadge{padding:.6vw;border-radius:1vw}.abadge img{height:2.3vw}
+    nav{display:flex;gap:1.6vw;justify-self:center}nav a{font-size:3.1vw}
+    .hright{justify-self:end;gap:1vw}
+    .wallet{font-size:3.2vw;padding:2.6vw 2.2vw;border-radius:3.2vw}.wl{display:none}.ws{display:inline}
+    .pf{width:9.4vw;height:9.4vw;border-radius:3vw}.pf svg{width:5.5vw;height:5.5vw}
+    main{width:calc(100vw - 2*(var(--lane) + var(--gap)));max-width:none;padding:0;margin:var(--mt) auto 22px}
+    .card{padding:calc(var(--u)*3.6);border-radius:calc(var(--u)*7.2);display:flex;flex-direction:column;min-height:calc(100dvh - var(--hdr) - var(--mt) - var(--floor) - 33px)}
+    .mascot{--m:84px;right:10px}
+    h1{font-size:calc(var(--u)*6.8)}.sub{font-size:calc(var(--u)*3.3);margin-bottom:calc(var(--u)*2.6)}
+    .box{position:relative;padding:calc(var(--u)*3);border-radius:calc(var(--u)*6)}
+    .box label{display:block;font-size:calc(var(--u)*3.1);min-height:calc(var(--u)*9.6);line-height:calc(var(--u)*9.6);margin-top:calc(var(--u)*-.8)}
+    .row{display:block;margin-top:0}
+    .row>input{display:block;width:100%;font-size:calc(var(--u)*8.4);margin-top:calc(var(--u)*-.5)}
+    .picker{position:absolute;top:calc(var(--u)*2.4);right:calc(var(--u)*2.8)}
+    .pickbtn{font-size:calc(var(--u)*4.7);padding:calc(var(--u)*2.4) calc(var(--u)*2.8);border-radius:calc(var(--u)*4.6)}
+    .balrow{font-size:calc(var(--u)*3.4);margin-top:calc(var(--u)*1.2)}.maxbtn{font-size:calc(var(--u)*3.4);padding:calc(var(--u)*1.2) calc(var(--u)*3)}
+    .flip{width:calc(var(--u)*12.6);height:calc(var(--u)*12.6);font-size:calc(var(--u)*5.8);margin:calc(var(--u)*-2.4) auto}
+    .slip{flex-wrap:nowrap;justify-content:flex-start;gap:calc(var(--u)*2);margin:calc(var(--u)*3.2) 0 calc(var(--u)*3);font-size:calc(var(--u)*3.4)}
+    .slip>span{flex:none}.sbtns{flex:1;display:grid;grid-template-columns:repeat(3,1fr) 1.3fr;gap:calc(var(--u)*1.5)}
+    .sbtn{padding:calc(var(--u)*2.3) 0;font-size:calc(var(--u)*3.7);border-radius:calc(var(--u)*3.2);text-align:center}
+    .slipin{justify-content:center;gap:1px;padding:0 calc(var(--u)*1.2);font-size:calc(var(--u)*3.7);border-radius:calc(var(--u)*3.2)}
+    .slipin input{width:100%;min-width:0;padding:calc(var(--u)*2.3) 0}
+    .info{margin-top:0;margin-bottom:calc(var(--u)*2.8);font-size:calc(var(--u)*3.4);padding:calc(var(--u)*2.2) calc(var(--u)*3.4);border-radius:calc(var(--u)*4.6)}
+    .irow{padding:calc(var(--u)*.5) 0;gap:calc(var(--u)*2)}.irow b{white-space:nowrap}.lg{display:none}.sh{display:inline}
+    .card .swap{margin-top:auto;font-size:calc(var(--u)*5.1);padding:calc(var(--u)*4.2) 0;border-radius:calc(var(--u)*6.4)}
+    .status{font-size:calc(var(--u)*3.5);margin-top:calc(var(--u)*1.8);min-height:0}.status:empty{display:none}
+    .switchnet{font-size:calc(var(--u)*4);padding:calc(var(--u)*3) 0}
+    .card .pcenter .swap{margin:0;width:auto;padding:calc(var(--u)*4) calc(var(--u)*9);font-size:calc(var(--u)*4.8)}
+    .tops{padding:calc(var(--u)*4.2);border-radius:calc(var(--u)*7)}.tops h2{font-size:calc(var(--u)*4.7)}.faucet{font-size:calc(var(--u)*3.6);padding:calc(var(--u)*2.1) calc(var(--u)*3)}
+  }
+  @media (max-width:380px){.brand img.logo{width:10.2vw;height:10.2vw}.brand{gap:1.2vw}.abadge img{height:2.1vw}nav{gap:1.2vw}.wallet{padding:2.6vw 1.8vw}}
+  @media (min-width:600px){
+    header{padding:12px 20px}nav{display:flex}.wallet{padding:10px 18px;font-size:16px}.brand img.logo{width:44px;height:44px}
+    .abadge img{height:18px}.pf{width:42px;height:42px}.hright{gap:10px}
+    .mascot{right:28px}.sub{font-size:16px;margin-bottom:24px}.row{margin-top:12px;gap:12px}.pickbtn{padding:12px 16px}
+    .flip{width:52px;height:52px;font-size:24px}.slip{font-size:16px}.info{font-size:15px}
+  }
+  .gear{border:0;background:none;font-size:.7em;cursor:pointer;vertical-align:middle}
+  .settings{background:var(--field);border-radius:16px;padding:12px;margin-bottom:12px}
+  .opt{display:flex!important;justify-content:space-between;align-items:center;margin-top:10px;font-size:14px}
+  .pcts{display:flex;gap:6px;margin-top:8px;justify-content:flex-end}
+  .pcts button{border:0;border-radius:10px;padding:5px 12px;font-weight:700;background:var(--purple);color:#fff;cursor:pointer}
+  :root.night{--bg-top:#0b1a3a;--bg-bottom:#04101f;--card:#142449;--field:#1d3060;--text:#eef2ff;--muted:#b9c6ee;--purple:#8b5cf6;--err:#ff8fa8;--ok:#5ee0ad}
+  :root.night input,:root.night select{color:var(--text)}
+  .swapping .mascot{animation:spin 1.2s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="#/" aria-label="OctoSwap home"><img class="logo" src="octopus.jpg" alt="OctoSwap logo">
+    <div><b>OctoSwap</b><small>powered by <span class="abadge"><img src="ammora-logo.png" alt="Ammora"></span></small></div></a>
+  <nav><a href="#/" data-route="swap">Swap</a><a href="#/launch" data-route="launch">Launches</a></nav>
+  <div class="hright">
+    <button class="wallet" id="connect" type="button"><span class="wl">Connect wallet</span><span class="ws">Connect</span></button>
+    <a class="pf" id="pfBtn" href="#/portfolio" data-route="portfolio" aria-label="My Portfolio" title="My Portfolio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7V5.5A2.5 2.5 0 0 1 10.5 3h3A2.5 2.5 0 0 1 16 5.5V7"/><path d="M3 12.5h18"/></svg></a>
+  </div>
+</header>
+
+<main class="page" id="page-swap" data-page="swap">
+  <div class="card" id="swapcard">
+    <img class="mascot" src="octopus.jpg" alt="Octopus mascot juggling coins">
+    <h1>Swap <button class="gear" id="gear" type="button" aria-label="Settings" aria-expanded="false">⚙️</button></h1><p class="sub">GIWA Sepolia testnet. Test tokens only.</p>
+    <div class="settings" id="settings" hidden><div class="slip"><span>Slippage</span>
+      <div class="sbtns"><button class="sbtn" type="button" data-v="0.5">0.5%</button><button class="sbtn" type="button" data-v="1">1%</button><button class="sbtn" type="button" data-v="3">3%</button>
+        <label class="slipin"><input id="slip" inputmode="decimal" value="1" aria-label="Custom slippage in percent">%</label></div></div>
+      <label class="opt">Night theme<input type="checkbox" id="night"></label>
+      <label class="opt">Sound<input type="checkbox" id="sound" checked></label></div>
+    <div class="box"><label for="amt">You pay</label>
+      <div class="row"><input id="amt" inputmode="decimal" placeholder="0.0" value="" autocomplete="off"><div class="picker" id="pickFrom"></div></div>
+      <div class="balrow"><span id="balFrom"></span><button class="maxbtn" id="maxBtn" type="button" hidden>Max</button></div>
+      <div class="pcts" id="pcts" hidden><button type="button" data-p="25">25%</button><button type="button" data-p="50">50%</button><button type="button" data-p="75">75%</button></div>
+      <div class="balerr" id="balErr" hidden><span id="balErrText"></span><br><button class="retry" id="balRetry" type="button">Retry</button></div>
+      <button class="switchnet" id="switchNet" type="button" hidden>Switch to GIWA Sepolia</button>
+      <div class="custom" id="customFrom"><input id="addrFrom" placeholder="Token contract address 0x..." aria-label="Token contract address to pay with" autocomplete="off" spellcheck="false"><div class="tokeninfo" id="infoFrom"></div></div></div>
+    <button class="flip" id="flip" title="Switch tokens" aria-label="Switch tokens">⇅</button>
+    <div class="box"><label for="amountTo">You receive</label>
+      <div class="row"><input id="amountTo" placeholder="0.0" readonly><div class="picker" id="pickTo"></div></div>
+      <div class="balrow"><span id="balTo"></span></div>
+      <div class="custom" id="customTo"><input id="addrTo" placeholder="Token contract address 0x..." aria-label="Token contract address to receive" autocomplete="off" spellcheck="false"><div class="tokeninfo" id="infoTo"></div></div></div>
+    <div class="info" id="info" hidden>
+      <div class="irow"><span>Rate</span><b id="iRate"></b></div>
+      <div class="irow"><span><span class="lg">Minimum received</span><span class="sh">Min. received</span></span><b id="iMin"></b></div>
+      <div class="irow"><span>Slippage</span><b id="iSlip"></b></div></div>
+    <button class="swap" id="swap">Connect wallet to swap</button>
+    <div class="status" id="msg" role="status" aria-live="polite"></div>
+    <button class="retry" id="retry" type="button" hidden>Retry</button>
+  </div>
+  <section class="tops" id="tops" aria-labelledby="topsTitle">
+    <div class="lhead"><h2 id="topsTitle">Top tokens, 24h</h2><a class="faucet" id="faucet" href="https://faucet.giwa.io/" target="_blank" rel="noopener noreferrer">💧 Faucet</a></div>
+    <div class="trows" id="topRows"></div>
+    <p class="tnote" id="topNote" hidden></p>
+    <button class="more" id="moreBtn" type="button" aria-label="Show more tokens" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+  </section>
+</main>
+
+<main class="page" id="page-launch" data-page="launch" hidden>
+  <div class="card">
+    <img class="mascot" src="octopus.jpg" alt="Octopus mascot juggling coins">
+    <h1>Launch a token</h1><p class="sub">Create your own token on GIWA Sepolia and make the first buy in the same transaction.</p>
+    <div class="fbox"><label for="lName">Token name</label><input id="lName" placeholder="e.g. Octo Coin" maxlength="32" autocomplete="off"></div>
+    <div class="fbox"><label for="lSym">Symbol</label><input id="lSym" placeholder="e.g. OCTO" maxlength="10" autocomplete="off" autocapitalize="characters"></div>
+    <div class="fbox"><label for="lSupply">Total supply</label><input id="lSupply" inputmode="numeric" placeholder="e.g. 1,000,000" autocomplete="off"></div>
+    <div class="fbox"><label for="lBuy">First buy (ETH)</label><input id="lBuy" inputmode="decimal" placeholder="e.g. 0.01" autocomplete="off"></div>
+    <p class="tnote">The curve starts at 1 ETH and fills at 4 ETH. The first buy is paid in WETH, so the site wraps the ETH for you, and you also need a little ETH for gas. The token has 6 decimals.</p>
+    <button class="swap" id="lCreate" type="button">Connect wallet to create</button>
+    <div class="status" id="lStatus" role="status" aria-live="polite"></div>
+    <div class="info" id="lResult" hidden>
+      <div class="irow"><span>Token</span><b id="lrToken"></b></div>
+      <div class="irow"><span>Transaction</span><b id="lrTx"></b></div>
+    </div>
+    <a class="back" href="#/">← Back to Swap</a>
+  </div>
+</main>
+
+<main class="page" id="page-portfolio" data-page="portfolio" hidden>
+  <div class="card">
+    <img class="mascot" src="octopus.jpg" alt="Octopus mascot juggling coins">
+    <h1>My Portfolio</h1><p class="sub" id="pfSub">The tokens in your wallet on GIWA Sepolia.</p>
+    <div id="pfBody" class="pbody"></div>
+  </div>
+</main>
+
+<footer class="partner"><img class="plogo" src="ammora-logo.png" alt="Ammora"></footer>
+
+<div class="sheet-wrap" id="sheetWrap" hidden>
+  <div class="scrim" id="scrim"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="grab"></div>
+    <div class="sh-head"><h2 id="sheetTitle">Top tokens, 24h</h2><button class="sh-close" id="sheetClose" type="button" aria-label="Close">✕</button></div>
+    <p class="tnote" id="sheetNote" style="margin:0;padding:0 20px 10px" hidden></p>
+    <div class="sh-list" id="sheetRows"></div>
+  </div>
+</div>
+
+<script type="module" src="/src/main.js"></script>
+
+<!-- ===== UNDERWATER WORLD: sea floor, seaweed, bubbles, fish and a shell ===== -->
+<style>
+  .sea{position:fixed;top:0;bottom:0;width:clamp(90px,14vw,220px);pointer-events:none;overflow:hidden;z-index:0}
+  .sea.left{left:0}.sea.right{right:0}
+  /* light rays */
+  .sea::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(105deg,rgba(255,255,255,.22) 0 14px,transparent 14px 46px);-webkit-mask-image:linear-gradient(180deg,#000,transparent 70%);mask-image:linear-gradient(180deg,#000,transparent 70%);animation:rays 8s ease-in-out infinite alternate}
+  @keyframes rays{to{opacity:.45}}
+  /* seaweed stands on the sand */
+  .weed{position:absolute;bottom:calc(var(--floor) - 16px);left:calc(var(--x,8)*var(--k,1)*1px);width:calc(46px*var(--k,1));height:calc(150px*var(--s,1));transform-origin:50% 100%;animation:sway 4s ease-in-out infinite alternate}
+  @keyframes sway{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+  /* bubbles */
+  .bubble{position:absolute;bottom:-30px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,rgba(255,255,255,.25));border:1px solid rgba(255,255,255,.7);animation:rise linear infinite}
+  @keyframes rise{to{transform:translateY(-110vh) translateX(14px)}}
+  /* fish: they swim across the panel and turn around at both ends */
+  .fish{--fw:56px;position:absolute;width:var(--fw);height:calc(var(--fw)*.68);left:0;animation:swimX ease-in-out infinite alternate,bobY 3s ease-in-out infinite alternate}
+  .fish svg{width:100%;height:100%;display:block}
+  @keyframes swimX{from{left:0}to{left:calc(100% - var(--fw))}}
+  @keyframes bobY{from{transform:translateY(0)}to{transform:translateY(-14px)}}
+  @keyframes flipToRight{0%,49.9%{transform:scaleX(-1)}50%,100%{transform:scaleX(1)}}
+  @keyframes flipToLeft{0%,49.9%{transform:scaleX(1)}50%,100%{transform:scaleX(-1)}}
+  /* sandy sea floor across the whole bottom (drawn above the seaweed roots and bubble starts) */
+  .floor{position:fixed;left:0;right:0;bottom:0;height:var(--floor);pointer-events:none;z-index:0;
+    background:radial-gradient(circle at 18% 40%,rgba(255,255,255,.45) 0 2px,transparent 3px) 0 0/70px 34px,radial-gradient(circle at 64% 70%,rgba(176,124,64,.3) 0 2px,transparent 3px) 0 0/90px 40px,linear-gradient(#f6dca4,#e6c07e)}
+  .floor::before{content:"";position:absolute;left:0;right:0;top:-27px;height:28px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V22C120 4 260 34 420 18S720 2 900 20s210 14 300-6V40Z' fill='%23f6dca4'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+  /* shell with a pearl sits on the sand */
+  .shell{position:fixed;bottom:calc(var(--floor)*.42);right:calc(clamp(90px,14vw,220px) + 10px);width:clamp(110px,11vw,170px);pointer-events:none;z-index:0}
+  .shell svg{width:100%;display:block;overflow:visible}
+  .shell .lid{transform-origin:100px 98px;animation:lid 5s ease-in-out infinite alternate}
+  @keyframes lid{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+  .shell .glint{transform-origin:100px 92px;animation:twinkle 2.4s ease-in-out infinite}
+  @keyframes twinkle{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1.1)}}
+  /* phones: narrower side panels, smaller seaweed and shell, no fish */
+  @media (max-width:900px){.sea{width:22vw}.shell{right:10px;bottom:calc(var(--floor)*.18);width:clamp(72px,20vw,110px)}}
+  @media (max-width:600px){.sea{width:var(--lane)}.weed{--k:.35;height:calc(120px*var(--s,1))}.fish{--fw:34px}}
+  @media (prefers-reduced-motion:reduce){.sea *,.shell *,.sea::before{animation:none!important}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="weedShape"><path d="M23 190 C5 150 40 120 23 80 C8 50 30 25 23 0" fill="none" stroke="#2fc9a6" stroke-width="12" stroke-linecap="round"/>
+      <path d="M23 190 C40 160 10 130 30 100" fill="none" stroke="#7be3c8" stroke-width="7" stroke-linecap="round"/></g>
+    <g id="fishShape"><ellipse cx="22" cy="20" rx="20" ry="13" fill="currentColor"/>
+      <path d="M40 20 L58 6 L58 34 Z" fill="currentColor"/><circle cx="12" cy="16" r="3.2" fill="#fff"/><circle cx="11" cy="16" r="1.5" fill="#2a1a4e"/></g>
+  </defs>
+</svg>
+
+<div class="sea left" id="seaLeft" aria-hidden="true"></div>
+<div class="sea right" id="seaRight" aria-hidden="true"></div>
+<div class="floor" aria-hidden="true"></div>
+
+<!-- Shell with a pearl -->
+<div class="shell" aria-hidden="true">
+  <svg viewBox="0 0 200 170">
+    <defs>
+      <radialGradient id="pearlGrad" cx="35%" cy="30%" r="75%">
+        <stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#ece6ff"/><stop offset="1" stop-color="#b9a6f0"/>
+      </radialGradient>
+    </defs>
+    <g stroke="#6b3fa0" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <g class="lid">
+        <path d="M22 98 Q8 22 100 12 Q192 22 178 98 Q100 76 22 98 Z" fill="#ffc7e1"/>
+        <path d="M100 98 L100 16 M100 98 L56 28 M100 98 L144 28 M100 98 L28 74 M100 98 L172 74" fill="none" stroke-width="3" opacity=".55"/>
+      </g>
+      <path d="M14 96 Q20 164 100 166 Q180 164 186 96 Q100 116 14 96 Z" fill="#f7a8cc"/>
+      <path d="M100 160 L100 112 M100 160 L58 108 M100 160 L142 108 M100 160 L30 104 M100 160 L170 104" fill="none" stroke-width="3" opacity=".5"/>
+      <ellipse cx="100" cy="98" rx="80" ry="15" fill="#ffeaf4"/>
+    </g>
+    <circle cx="100" cy="88" r="23" fill="url(#pearlGrad)" stroke="#6b3fa0" stroke-width="3.5"/>
+    <circle cx="91" cy="79" r="6" fill="#fff" opacity=".9"/>
+    <path class="glint" d="M128 62 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 z" fill="#fff"/>
+  </svg>
+</div>
+
+<script>
+(function () {
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const FISH_COLORS = ["#ff8fc2", "#ffb84d", "#7645d9", "#1fc7d4"];
+  function build(el, mirror) {
+    // seaweed
+    [8, 52, 96].forEach((x, i) => {
+      el.insertAdjacentHTML("beforeend",
+        `<svg class="weed" viewBox="0 0 46 190" preserveAspectRatio="none" style="--x:${x};--s:${(1 + i * 0.17).toFixed(2)};animation-delay:${i * .7}s"><use href="#weedShape"/></svg>`);
+    });
+    // bubbles
+    for (let i = 0; i < 9; i++) {
+      const s = rnd(8, 22), b = document.createElement("div");
+      b.className = "bubble";
+      b.style.cssText = `width:${s}px;height:${s}px;left:${rnd(5, 85)}%;animation-duration:${rnd(9, 18)}s;animation-delay:${rnd(0, 12)}s`;
+      el.appendChild(b);
+    }
+    // fish: some swim right, some swim left
+    for (let i = 0; i < 4; i++) {
+      const goRight = (i + (mirror ? 1 : 0)) % 2 === 0;
+      const d = rnd(6, 11), t = -rnd(0, d * 2);   // d: one crossing, t: offset so the fish are out of sync
+      el.insertAdjacentHTML("beforeend",
+        `<div class="fish" style="top:${14 + i * 19}%;animation-duration:${d}s,${rnd(2.5, 4)}s;
+          animation-direction:${goRight ? "alternate" : "alternate-reverse"},alternate;animation-delay:${t}s,${t}s">
+          <svg viewBox="0 0 60 40" style="color:${FISH_COLORS[(i + (mirror ? 2 : 0)) % 4]};
+            animation:${goRight ? "flipToRight" : "flipToLeft"} ${d * 2}s steps(1,end) infinite;animation-delay:${t}s">
+            <use href="#fishShape"/></svg></div>`);
+    }
+  }
+  build(document.getElementById("seaLeft"), false);
+  build(document.getElementById("seaRight"), true);
+})();
+</script>
+</body>
+</html>
