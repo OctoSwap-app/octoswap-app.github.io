@@ -116,7 +116,9 @@
   /* ----- launch (placeholder) and portfolio pages ----- */
   .fbox{background:var(--field);border-radius:clamp(18px,4.4vw,24px);padding:12px 16px;margin-bottom:8px}
   .fbox label{display:block;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
-  .fbox input,.fbox textarea{display:block;width:100%;margin-top:6px;border:0;outline:0;background:#fff;border-radius:12px;padding:11px 12px;font:inherit;font-size:16px;color:var(--text);opacity:.65;resize:none}
+  .fbox input,.fbox textarea{display:block;width:100%;margin-top:6px;border:0;outline:0;background:#fff;border-radius:12px;padding:11px 12px;font:inherit;font-size:16px;color:var(--text);resize:none}
+  .fbox input:disabled{opacity:.65}
+  .lresult-copy{margin-left:8px}
   .pcenter{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;min-height:200px;flex:1;color:var(--muted)}
   .pcenter .swap{width:auto;margin:0;padding:15px 34px;font-size:18px}
   .prow{display:flex;align-items:center;gap:12px;background:var(--field);border-radius:18px;padding:11px 14px;margin-bottom:8px}
@@ -167,6 +169,15 @@
     .mascot{right:28px}.sub{font-size:16px;margin-bottom:24px}.row{margin-top:12px;gap:12px}.pickbtn{padding:12px 16px}
     .flip{width:52px;height:52px;font-size:24px}.slip{font-size:16px}.info{font-size:15px}
   }
+  .gear{border:0;background:none;font-size:.7em;cursor:pointer;vertical-align:middle}
+  .settings{background:var(--field);border-radius:16px;padding:12px;margin-bottom:12px}
+  .opt{display:flex!important;justify-content:space-between;align-items:center;margin-top:10px;font-size:14px}
+  .pcts{display:flex;gap:6px;margin-top:8px;justify-content:flex-end}
+  .pcts button{border:0;border-radius:10px;padding:5px 12px;font-weight:700;background:var(--purple);color:#fff;cursor:pointer}
+  :root.night{--bg-top:#0b1a3a;--bg-bottom:#04101f;--card:#142449;--field:#1d3060;--text:#eef2ff;--muted:#b9c6ee;--purple:#8b5cf6;--err:#ff8fa8;--ok:#5ee0ad}
+  :root.night input,:root.night select{color:var(--text)}
+  .swapping .mascot{animation:spin 1.2s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -183,10 +194,16 @@
 <main class="page" id="page-swap" data-page="swap">
   <div class="card" id="swapcard">
     <img class="mascot" src="octopus.jpg" alt="Octopus mascot juggling coins">
-    <h1>Swap</h1><p class="sub">GIWA Sepolia testnet. Test tokens only.</p>
+    <h1>Swap <button class="gear" id="gear" type="button" aria-label="Settings" aria-expanded="false">⚙️</button></h1><p class="sub">GIWA Sepolia testnet. Test tokens only.</p>
+    <div class="settings" id="settings" hidden><div class="slip"><span>Slippage</span>
+      <div class="sbtns"><button class="sbtn" type="button" data-v="0.5">0.5%</button><button class="sbtn" type="button" data-v="1">1%</button><button class="sbtn" type="button" data-v="3">3%</button>
+        <label class="slipin"><input id="slip" inputmode="decimal" value="1" aria-label="Custom slippage in percent">%</label></div></div>
+      <label class="opt">Night theme<input type="checkbox" id="night"></label>
+      <label class="opt">Sound<input type="checkbox" id="sound" checked></label></div>
     <div class="box"><label for="amt">You pay</label>
-      <div class="row"><input id="amt" inputmode="decimal" placeholder="0.0" value="0.1" autocomplete="off"><div class="picker" id="pickFrom"></div></div>
+      <div class="row"><input id="amt" inputmode="decimal" placeholder="0.0" value="" autocomplete="off"><div class="picker" id="pickFrom"></div></div>
       <div class="balrow"><span id="balFrom"></span><button class="maxbtn" id="maxBtn" type="button" hidden>Max</button></div>
+      <div class="pcts" id="pcts" hidden><button type="button" data-p="25">25%</button><button type="button" data-p="50">50%</button><button type="button" data-p="75">75%</button></div>
       <div class="balerr" id="balErr" hidden><span id="balErrText"></span><br><button class="retry" id="balRetry" type="button">Retry</button></div>
       <button class="switchnet" id="switchNet" type="button" hidden>Switch to GIWA Sepolia</button>
       <div class="custom" id="customFrom"><input id="addrFrom" placeholder="Token contract address 0x..." aria-label="Token contract address to pay with" autocomplete="off" spellcheck="false"><div class="tokeninfo" id="infoFrom"></div></div></div>
@@ -195,9 +212,6 @@
       <div class="row"><input id="amountTo" placeholder="0.0" readonly><div class="picker" id="pickTo"></div></div>
       <div class="balrow"><span id="balTo"></span></div>
       <div class="custom" id="customTo"><input id="addrTo" placeholder="Token contract address 0x..." aria-label="Token contract address to receive" autocomplete="off" spellcheck="false"><div class="tokeninfo" id="infoTo"></div></div></div>
-    <div class="slip"><span>Slippage</span>
-      <div class="sbtns"><button class="sbtn" type="button" data-v="0.5">0.5%</button><button class="sbtn" type="button" data-v="1">1%</button><button class="sbtn" type="button" data-v="3">3%</button>
-        <label class="slipin"><input id="slip" inputmode="decimal" value="1" aria-label="Custom slippage in percent">%</label></div></div>
     <div class="info" id="info" hidden>
       <div class="irow"><span>Rate</span><b id="iRate"></b></div>
       <div class="irow"><span><span class="lg">Minimum received</span><span class="sh">Min. received</span></span><b id="iMin"></b></div>
@@ -217,13 +231,18 @@
 <main class="page" id="page-launch" data-page="launch" hidden>
   <div class="card">
     <img class="mascot" src="octopus.jpg" alt="Octopus mascot juggling coins">
-    <h1>Launch a token</h1><p class="sub">Create and configure your own token on GIWA Sepolia. This page is a placeholder, token creation is coming soon.</p>
-    <div class="fbox"><label for="lName">Token name</label><input id="lName" placeholder="e.g. Octo Coin" disabled></div>
-    <div class="fbox"><label for="lSym">Symbol</label><input id="lSym" placeholder="e.g. OCTO" disabled></div>
-    <div class="fbox"><label for="lSupply">Total supply</label><input id="lSupply" placeholder="e.g. 1,000,000" disabled></div>
-    <div class="fbox"><label for="lLiq">Initial liquidity (ETH)</label><input id="lLiq" placeholder="e.g. 0.05" disabled></div>
-    <div class="fbox"><label for="lDesc">Description</label><textarea id="lDesc" rows="2" placeholder="What is your token about?" disabled></textarea></div>
-    <button class="swap" type="button" disabled>Create token (coming soon)</button>
+    <h1>Launch a token</h1><p class="sub">Create your own token on GIWA Sepolia and make the first buy in the same transaction.</p>
+    <div class="fbox"><label for="lName">Token name</label><input id="lName" placeholder="e.g. Octo Coin" maxlength="32" autocomplete="off"></div>
+    <div class="fbox"><label for="lSym">Symbol</label><input id="lSym" placeholder="e.g. OCTO" maxlength="10" autocomplete="off" autocapitalize="characters"></div>
+    <div class="fbox"><label for="lSupply">Total supply</label><input id="lSupply" inputmode="numeric" placeholder="e.g. 1,000,000" autocomplete="off"></div>
+    <div class="fbox"><label for="lBuy">First buy (ETH)</label><input id="lBuy" inputmode="decimal" placeholder="e.g. 0.01" autocomplete="off"></div>
+    <p class="tnote">The curve starts at 1 ETH and fills at 4 ETH. The first buy is paid in WETH, so the site wraps the ETH for you, and you also need a little ETH for gas. The token has 6 decimals.</p>
+    <button class="swap" id="lCreate" type="button">Connect wallet to create</button>
+    <div class="status" id="lStatus" role="status" aria-live="polite"></div>
+    <div class="info" id="lResult" hidden>
+      <div class="irow"><span>Token</span><b id="lrToken"></b></div>
+      <div class="irow"><span>Transaction</span><b id="lrTx"></b></div>
+    </div>
     <a class="back" href="#/">← Back to Swap</a>
   </div>
 </main>
