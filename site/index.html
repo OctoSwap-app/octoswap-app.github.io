@@ -180,6 +180,13 @@
   :root.night input,:root.night select{color:var(--text)}
   .swapping .mascot{animation:spin 1.2s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
+  @media (max-width:600px), (pointer:coarse) and (orientation:portrait) and (max-width:1100px){
+    :root{--hdr:18vw}
+    .brand{gap:1.2vw}.brand img.logo{width:9vw;height:9vw}.brand b{font-size:3.4vw}.brand small{font-size:1.9vw;gap:.6vw}.abadge{padding:0}.abadge img{height:2vw}
+    nav{gap:1.8vw}nav a{font-size:3.5vw}
+    .pf{width:8vw;height:8vw;border-radius:2.6vw}.pf svg{width:4.8vw;height:4.8vw}
+    .wallet{font-size:2.9vw;padding:2.5vw 2vw}
+  }
 </style>
 </head>
 <body>
