@@ -127,19 +127,19 @@
   .back{display:inline-block;margin-top:14px;color:var(--purple);font-weight:700;text-decoration:none}
   .partner{position:relative;z-index:1;display:flex;justify-content:center;margin:2px 0 22px}.plogo{display:block;height:28px;width:auto}
   /* ----- phones: everything below applies to narrow screens only ----- */
-  @media (max-width:600px){
-    :root{--hdr:clamp(78px,21.5vw,98px);--lane:12vw;--gap:1.2vw;--u:min(1vw,.46vh);--mt:62px}
+  @media (max-width:600px), (pointer:coarse) and (orientation:portrait) and (max-width:1100px){
+    :root{--hdr:21.5vw;--lane:12vw;--gap:1.2vw;--u:min(1vw,.46vh);--mt:15vw}
     header{height:var(--hdr);padding:0 2vw;display:grid;grid-template-columns:auto 1fr auto;gap:1vw}
     .brand{gap:1.5vw;justify-self:start}.brand img.logo{width:11.4vw;height:11.4vw}
     .brand b{font-size:3.9vw}.brand small{font-size:2.3vw;gap:.8vw;margin-top:.4vw}
     .abadge{padding:.6vw;border-radius:1vw}.abadge img{height:2.3vw}
-    nav{display:flex;gap:1.6vw;justify-self:center}nav a{font-size:3.1vw}
+    nav{display:flex;align-items:center;gap:2vw;justify-self:center}nav a{font-size:3.9vw}
     .hright{justify-self:end;gap:1vw}
     .wallet{font-size:3.2vw;padding:2.6vw 2.2vw;border-radius:3.2vw}.wl{display:none}.ws{display:inline}
     .pf{width:9.4vw;height:9.4vw;border-radius:3vw}.pf svg{width:5.5vw;height:5.5vw}
     main{width:calc(100vw - 2*(var(--lane) + var(--gap)));max-width:none;padding:0;margin:var(--mt) auto 22px}
     .card{padding:calc(var(--u)*3.6);border-radius:calc(var(--u)*7.2);display:flex;flex-direction:column;min-height:calc(100dvh - var(--hdr) - var(--mt) - var(--floor) - 33px)}
-    .mascot{--m:84px;right:10px}
+    .mascot{--m:21vw;right:2.4vw}
     h1{font-size:calc(var(--u)*6.8)}.sub{font-size:calc(var(--u)*3.3);margin-bottom:calc(var(--u)*2.6)}
     .box{position:relative;padding:calc(var(--u)*3);border-radius:calc(var(--u)*6)}
     .box label{display:block;font-size:calc(var(--u)*3.1);min-height:calc(var(--u)*9.6);line-height:calc(var(--u)*9.6);margin-top:calc(var(--u)*-.8)}
@@ -163,15 +163,17 @@
     .tops{padding:calc(var(--u)*4.2);border-radius:calc(var(--u)*7)}.tops h2{font-size:calc(var(--u)*4.7)}.faucet{font-size:calc(var(--u)*3.6);padding:calc(var(--u)*2.1) calc(var(--u)*3)}
   }
   @media (max-width:380px){.brand img.logo{width:10.2vw;height:10.2vw}.brand{gap:1.2vw}.abadge img{height:2.1vw}nav{gap:1.2vw}.wallet{padding:2.6vw 1.8vw}}
-  @media (min-width:600px){
+  @media (min-width:600px) and (orientation:landscape), (min-width:600px) and (pointer:fine), (min-width:1101px){
     header{padding:12px 20px}nav{display:flex}.wallet{padding:10px 18px;font-size:16px}.brand img.logo{width:44px;height:44px}
     .abadge img{height:18px}.pf{width:42px;height:42px}.hright{gap:10px}
     .mascot{right:28px}.sub{font-size:16px;margin-bottom:24px}.row{margin-top:12px;gap:12px}.pickbtn{padding:12px 16px}
     .flip{width:52px;height:52px;font-size:24px}.slip{font-size:16px}.info{font-size:15px}
   }
+  .abadge{background:none!important;box-shadow:none!important}
+  :root.night .abadge img{filter:brightness(0) invert(1)}
   .gear{border:0;background:none;font-size:.7em;cursor:pointer;vertical-align:middle}
   .settings{background:var(--field);border-radius:16px;padding:12px;margin-bottom:12px}
-  .opt{display:flex!important;justify-content:space-between;align-items:center;margin-top:10px;font-size:14px}
+  .setopt{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:14px}
   .pcts{display:flex;gap:6px;margin-top:8px;justify-content:flex-end}
   .pcts button{border:0;border-radius:10px;padding:5px 12px;font-weight:700;background:var(--purple);color:#fff;cursor:pointer}
   :root.night{--bg-top:#0b1a3a;--bg-bottom:#04101f;--card:#142449;--field:#1d3060;--text:#eef2ff;--muted:#b9c6ee;--purple:#8b5cf6;--err:#ff8fa8;--ok:#5ee0ad}
@@ -184,10 +186,9 @@
 <header>
   <a class="brand" href="#/" aria-label="OctoSwap home"><img class="logo" src="octopus.jpg" alt="OctoSwap logo">
     <div><b>OctoSwap</b><small>powered by <span class="abadge"><img src="ammora-logo.png" alt="Ammora"></span></small></div></a>
-  <nav><a href="#/" data-route="swap">Swap</a><a href="#/launch" data-route="launch">Launches</a></nav>
+  <nav><a href="#/" data-route="swap">Swap</a><a href="#/launch" data-route="launch">Launches</a><a class="pf" id="pfBtn" href="#/portfolio" data-route="portfolio" aria-label="My Portfolio" title="My Portfolio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7V5.5A2.5 2.5 0 0 1 10.5 3h3A2.5 2.5 0 0 1 16 5.5V7"/><path d="M3 12.5h18"/></svg></a></nav>
   <div class="hright">
     <button class="wallet" id="connect" type="button"><span class="wl">Connect wallet</span><span class="ws">Connect</span></button>
-    <a class="pf" id="pfBtn" href="#/portfolio" data-route="portfolio" aria-label="My Portfolio" title="My Portfolio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7V5.5A2.5 2.5 0 0 1 10.5 3h3A2.5 2.5 0 0 1 16 5.5V7"/><path d="M3 12.5h18"/></svg></a>
   </div>
 </header>
 
@@ -198,8 +199,8 @@
     <div class="settings" id="settings" hidden><div class="slip"><span>Slippage</span>
       <div class="sbtns"><button class="sbtn" type="button" data-v="0.5">0.5%</button><button class="sbtn" type="button" data-v="1">1%</button><button class="sbtn" type="button" data-v="3">3%</button>
         <label class="slipin"><input id="slip" inputmode="decimal" value="1" aria-label="Custom slippage in percent">%</label></div></div>
-      <label class="opt">Night theme<input type="checkbox" id="night"></label>
-      <label class="opt">Sound<input type="checkbox" id="sound" checked></label></div>
+      <label class="setopt">Night theme<input type="checkbox" id="night"></label>
+      <label class="setopt">Sound<input type="checkbox" id="sound" checked></label></div>
     <div class="box"><label for="amt">You pay</label>
       <div class="row"><input id="amt" inputmode="decimal" placeholder="0.0" value="" autocomplete="off"><div class="picker" id="pickFrom"></div></div>
       <div class="balrow"><span id="balFrom"></span><button class="maxbtn" id="maxBtn" type="button" hidden>Max</button></div>
