@@ -1,18 +1,18 @@
-# ammora-starter
+# OctoSwap 🐙
 
-Safe starter project for exploring the Ammora SDK on the **GIWA Sepolia** testnet.
+Swap tokens on the GIWA Sepolia testnet. Powered by the Ammora SDK.
 
-- **Read-only** network access only: no private keys, wallets, or transactions.
-- Package versions are pinned (`@ammora-protocol/sdk@0.2.13`, `viem@2.58.4`).
-- `.npmrc` with `ignore-scripts=true` blocks installation scripts from any dependencies.
+Live site: https://octoswap-app.github.io/
 
-## Running in GitHub Codespaces (not on your local machine)
+## Features
 
-1. Create a **new private repository** on github.com and upload the contents of this folder  
-   (use *Add file → Upload files*; don’t forget the hidden `.devcontainer` folder and the `.npmrc` file).
-2. In the repository click the green **Code → Codespaces → Create codespace on main** button.
-3. Wait for the environment to finish building — dependencies will be installed automatically (`postCreateCommand`).
-4. In the Codespaces terminal run:
+- Connect a wallet and swap ETH ↔ test tokens
+- Top tokens (24h) and faucet button
+- Launches and My Portfolio pages
+- Night theme and sound settings
 
-```bash
-npm run check
+> Testnet only. Test tokens have no real value.
+
+## Development
+
+The site lives in the site folder and is deployed with GitHub Actions.
